@@ -1,0 +1,522 @@
+{
+  "about": {
+    "description": "HRIS Karyawan adalah aplikasi pengelolaan SDM untuk perusahaan kecil-menengah: data karyawan per departemen dan jabatan, absensi check-in harian, pengajuan dan persetujuan cuti, serta pembuatan slip gaji per periode.",
+    "background": "Mengelola kehadiran, cuti, dan gaji lewat spreadsheet terpisah membuat rekap payroll rawan salah hitung dan persetujuan cuti tidak terdokumentasi. HRIS menyatukan ketiganya: gaji pokok dan tunjangan berasal dari jabatan, check-in tercatat sekali per hari, cuti berstatus jelas (Menunggu/Disetujui/Ditolak), dan slip gaji satu periode dibuat massal tanpa menggandakan data yang sudah ada.",
+    "target": "Pemilik dan staf HR perusahaan/organisasi skala kecil-menengah, serta karyawan yang mengajukan cuti.",
+    "features": [
+      "Struktur organisasi sederhana: departemen dan jabatan dengan gaji pokok serta tunjangan per jabatan.",
+      "Absensi check-in harian satu klik per karyawan dengan perlindungan anti check-in ganda pada hari yang sama.",
+      "Pengajuan cuti (tahunan/sakit/penting/darurat) dengan alur persetujuan: Menunggu → Disetujui/Ditolak oleh HR.",
+      "Pembuatan penggajian massal per periode dari gaji pokok + tunjangan jabatan; potongan dapat disesuaikan per slip.",
+      "Dashboard HR: karyawan aktif, kehadiran hari ini, cuti menunggu persetujuan, dan total payroll bulan berjalan.",
+      "Laporan kehadiran bulan berjalan dan payroll per departemen yang dapat dicetak."
+    ],
+    "workflows": [
+      [
+        "Check-in kehadiran",
+        "Buka menu Absensi, temukan nama karyawan, klik Check-in. Status berubah menjadi Masuk dengan jam tercatat dan tombol tidak dapat dipakai dua kali pada hari sama."
+      ],
+      [
+        "Menyetujui cuti",
+        "Buka menu Persetujuan Cuti, periksa alasan dan periode, lalu klik Setujui atau Tolak. Status langsung tertera pada daftar dan dashboard."
+      ],
+      [
+        "Membuat slip gaji satu periode",
+        "Buka menu Penggajian, pilih periode, klik Buat Penggajian Periode Ini. Slip dibuat untuk seluruh karyawan aktif dari struktur gaji jabatannya; menjalankan ulang pada periode sama tidak menggandakan slip."
+      ]
+    ],
+    "limitations": "Perhitungan payroll bersifat dasar (gaji pokok + tunjangan − potongan manual) dan belum mencakup pajak penghasilan, lembur otomatis, atau BPJS. Perhitungan final tetap mengikuti kebijakan perusahaan."
+  },
+  "app": {
+    "name": "HRIS Karyawan",
+    "tagline": "Kelola karyawan, absensi, cuti, dan penggajian",
+    "accent": "#5b3ea8",
+    "accent2": "#3e2878",
+    "roles": {
+      "admin": "HR / Admin",
+      "karyawan": "Karyawan"
+    }
+  },
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin123",
+      "name": "Rina HRD",
+      "role": "admin"
+    },
+    {
+      "username": "staff",
+      "password": "staff123",
+      "name": "Dedi Karyawan",
+      "role": "karyawan"
+    }
+  ],
+  "menu_extra": [
+    {
+      "key": "absen",
+      "label": "Absensi / Check-in",
+      "url": "?r=custom&c=absen"
+    },
+    {
+      "key": "cuti",
+      "label": "Persetujuan Cuti",
+      "url": "?r=custom&c=cuti"
+    },
+    {
+      "key": "gaji",
+      "label": "Penggajian",
+      "url": "?r=custom&c=gaji"
+    }
+  ],
+  "entities": {
+    "departemen": {
+      "label": "Departemen",
+      "singular": "Departemen",
+      "table": "departemen",
+      "desc": "Unit kerja dalam perusahaan.",
+      "search": [
+        "nama"
+      ],
+      "columns": [
+        "nama",
+        "kepala"
+      ],
+      "fields": [
+        {
+          "name": "nama",
+          "label": "Nama Departemen",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "kepala",
+          "label": "Nama Kepala",
+          "type": "text"
+        }
+      ]
+    },
+    "jabatan": {
+      "label": "Jabatan",
+      "singular": "Jabatan",
+      "table": "jabatan",
+      "desc": "Posisi beserta struktur gaji pokok dan tunjangan.",
+      "search": [
+        "nama"
+      ],
+      "columns": [
+        "nama",
+        "gaji_pokok",
+        "tunjangan"
+      ],
+      "fields": [
+        {
+          "name": "nama",
+          "label": "Nama Jabatan",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "gaji_pokok",
+          "label": "Gaji Pokok (Rp)",
+          "type": "money",
+          "required": true
+        },
+        {
+          "name": "tunjangan",
+          "label": "Tunjangan (Rp)",
+          "type": "money",
+          "required": true
+        }
+      ]
+    },
+    "karyawan": {
+      "label": "Karyawan",
+      "singular": "Karyawan",
+      "table": "karyawan",
+      "desc": "Data pegawai aktif, cuti, dan keluar.",
+      "search": [
+        "nama"
+      ],
+      "columns": [
+        "nama",
+        "departemen_id",
+        "jabatan_id",
+        "tanggal_masuk",
+        "status"
+      ],
+      "fields": [
+        {
+          "name": "nama",
+          "label": "Nama Karyawan",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "departemen_id",
+          "label": "Departemen",
+          "type": "ref",
+          "ref": "departemen",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "jabatan_id",
+          "label": "Jabatan",
+          "type": "ref",
+          "ref": "jabatan",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "tanggal_masuk",
+          "label": "Tanggal Masuk",
+          "type": "date"
+        },
+        {
+          "name": "telepon",
+          "label": "No. Telepon",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "options",
+          "options": [
+            [
+              "Aktif",
+              "Aktif"
+            ],
+            [
+              "Cuti",
+              "Cuti"
+            ],
+            [
+              "Keluar",
+              "Keluar"
+            ]
+          ],
+          "default": "Aktif",
+          "required": true
+        }
+      ]
+    },
+    "absensi": {
+      "label": "Absensi",
+      "singular": "Absensi",
+      "table": "absensi",
+      "desc": "Catatan kehadiran harian (check-in).",
+      "search": [
+        "keterangan"
+      ],
+      "columns": [
+        "karyawan_id",
+        "tanggal",
+        "jam_masuk",
+        "keterangan"
+      ],
+      "fields": [
+        {
+          "name": "karyawan_id",
+          "label": "Karyawan",
+          "type": "ref",
+          "ref": "karyawan",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "tanggal",
+          "label": "Tanggal",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "jam_masuk",
+          "label": "Jam Masuk",
+          "type": "text"
+        },
+        {
+          "name": "keterangan",
+          "label": "Keterangan",
+          "type": "text"
+        }
+      ]
+    },
+    "cuti": {
+      "label": "Cuti",
+      "singular": "Pengajuan Cuti",
+      "table": "cuti",
+      "desc": "Pengajuan cuti karyawan dan status persetujuannya.",
+      "search": [
+        "alasan",
+        "jenis"
+      ],
+      "columns": [
+        "karyawan_id",
+        "jenis",
+        "tanggal_mulai",
+        "tanggal_selesai",
+        "status"
+      ],
+      "fields": [
+        {
+          "name": "karyawan_id",
+          "label": "Karyawan",
+          "type": "ref",
+          "ref": "karyawan",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "jenis",
+          "label": "Jenis Cuti",
+          "type": "options",
+          "options": [
+            [
+              "Tahunan",
+              "Tahunan"
+            ],
+            [
+              "Sakit",
+              "Sakit"
+            ],
+            [
+              "Penting",
+              "Penting"
+            ],
+            [
+              "Darurat",
+              "Darurat"
+            ]
+          ],
+          "default": "Tahunan",
+          "required": true
+        },
+        {
+          "name": "tanggal_mulai",
+          "label": "Mulai",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "tanggal_selesai",
+          "label": "Selesai",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "alasan",
+          "label": "Alasan",
+          "type": "textarea"
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "options",
+          "options": [
+            [
+              "Menunggu",
+              "Menunggu"
+            ],
+            [
+              "Disetujui",
+              "Disetujui"
+            ],
+            [
+              "Ditolak",
+              "Ditolak"
+            ]
+          ],
+          "default": "Menunggu",
+          "required": true
+        }
+      ]
+    },
+    "penggajian": {
+      "label": "Penggajian",
+      "singular": "Slip Gaji",
+      "table": "penggajian",
+      "desc": "Slip gaji per karyawan per periode.",
+      "search": [
+        "periode"
+      ],
+      "columns": [
+        "karyawan_id",
+        "periode",
+        "gaji_pokok",
+        "tunjangan",
+        "potongan",
+        "total"
+      ],
+      "fields": [
+        {
+          "name": "karyawan_id",
+          "label": "Karyawan",
+          "type": "ref",
+          "ref": "karyawan",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "periode",
+          "label": "Periode (YYYY-MM)",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "gaji_pokok",
+          "label": "Gaji Pokok (Rp)",
+          "type": "money",
+          "required": true
+        },
+        {
+          "name": "tunjangan",
+          "label": "Tunjangan (Rp)",
+          "type": "money",
+          "required": true
+        },
+        {
+          "name": "potongan",
+          "label": "Potongan (Rp)",
+          "type": "money",
+          "default": 0
+        },
+        {
+          "name": "total",
+          "label": "Total Diterima (Rp)",
+          "type": "money",
+          "required": true
+        }
+      ]
+    }
+  },
+  "seed": {
+    "departemen": [
+      {
+        "nama": "Operasional",
+        "kepala": "Bapak Hendra"
+      },
+      {
+        "nama": "Administrasi",
+        "kepala": "Ibu Rina"
+      },
+      {
+        "nama": "Pemasaran",
+        "kepala": "Bapak Yoga"
+      }
+    ],
+    "jabatan": [
+      {
+        "nama": "Staf Operasional",
+        "gaji_pokok": 3500000,
+        "tunjangan": 500000
+      },
+      {
+        "nama": "Staf Administrasi",
+        "gaji_pokok": 3800000,
+        "tunjangan": 600000
+      },
+      {
+        "nama": "Supervisor",
+        "gaji_pokok": 6000000,
+        "tunjangan": 1200000
+      },
+      {
+        "nama": "Manajer",
+        "gaji_pokok": 9000000,
+        "tunjangan": 2000000
+      }
+    ],
+    "karyawan": [
+      {
+        "nama": "Andika Prasetya",
+        "departemen_id": 1,
+        "jabatan_id": 1,
+        "tanggal_masuk": "2023-01-09",
+        "telepon": "081210001001",
+        "status": "Aktif"
+      },
+      {
+        "nama": "Bella Safitri",
+        "departemen_id": 2,
+        "jabatan_id": 2,
+        "tanggal_masuk": "2022-06-01",
+        "telepon": "081210001002",
+        "status": "Aktif"
+      },
+      {
+        "nama": "Candra Wijaya",
+        "departemen_id": 1,
+        "jabatan_id": 3,
+        "tanggal_masuk": "2020-11-02",
+        "telepon": "081210001003",
+        "status": "Aktif"
+      },
+      {
+        "nama": "Dewi Lestari",
+        "departemen_id": 3,
+        "jabatan_id": 2,
+        "tanggal_masuk": "2024-02-05",
+        "telepon": "081210001004",
+        "status": "Aktif"
+      },
+      {
+        "nama": "Eko Purnomo",
+        "departemen_id": 3,
+        "jabatan_id": 4,
+        "tanggal_masuk": "2019-08-19",
+        "telepon": "081210001005",
+        "status": "Aktif"
+      }
+    ],
+    "cuti": [
+      {
+        "karyawan_id": 2,
+        "jenis": "Tahunan",
+        "tanggal_mulai": "2026-12-20",
+        "tanggal_selesai": "2026-12-24",
+        "alasan": "Libur akhir tahun bersama keluarga",
+        "status": "Menunggu"
+      },
+      {
+        "karyawan_id": 4,
+        "jenis": "Sakit",
+        "tanggal_mulai": "2026-12-08",
+        "tanggal_selesai": "2026-12-09",
+        "alasan": "Demam dan istirahat di rumah",
+        "status": "Disetujui"
+      }
+    ],
+    "penggajian": [
+      {
+        "karyawan_id": 1,
+        "periode": "2026-11",
+        "gaji_pokok": 3500000,
+        "tunjangan": 500000,
+        "potongan": 100000,
+        "total": 3900000
+      },
+      {
+        "karyawan_id": 3,
+        "periode": "2026-11",
+        "gaji_pokok": 6000000,
+        "tunjangan": 1200000,
+        "potongan": 0,
+        "total": 7200000
+      }
+    ]
+  },
+  "test_config": {
+    "app_name": "HRIS Karyawan",
+    "entity": {
+      "key": "karyawan",
+      "text_field": "nama",
+      "create_fields": {
+        "departemen_id": "1",
+        "jabatan_id": "1",
+        "tanggal_masuk": "2026-12-01",
+        "telepon": "081200000000",
+        "status": "Aktif"
+      }
+    }
+  }
+}

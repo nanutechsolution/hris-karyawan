@@ -1,0 +1,14 @@
+{
+  "app_name": "HRIS Karyawan",
+  "entity": {
+    "key": "karyawan",
+    "text_field": "nama",
+    "create_fields": {
+      "departemen_id": "1",
+      "jabatan_id": "1",
+      "tanggal_masuk": "2026-12-01",
+      "telepon": "081200000000",
+      "status": "Aktif"
+    }
+  }
+}
